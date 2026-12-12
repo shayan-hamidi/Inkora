@@ -29,21 +29,34 @@ async function GalleryContent({
   const resolvedSearchParams = await searchParams;
   const filters = parseTattooSearchParams(resolvedSearchParams);
 
-  const [result, categories, styles, placements, tags] = await Promise.all([
-    listPublishedTattoos({
-      query: filters.q,
-      category: filters.category,
-      style: filters.style,
-      placement: filters.placement,
-      tag: filters.tag,
-      page: filters.page,
-      pageSize: filters.pageSize,
-    }),
-    listCategories(),
-    listStyles(),
-    listPlacements(),
-    listTags(),
-  ]);
+  let result: Awaited<ReturnType<typeof listPublishedTattoos>>;
+  let categories: Awaited<ReturnType<typeof listCategories>>;
+  let styles: Awaited<ReturnType<typeof listStyles>>;
+  let placements: Awaited<ReturnType<typeof listPlacements>>;
+  let tags: Awaited<ReturnType<typeof listTags>>;
+  try {
+    [result, categories, styles, placements, tags] = await Promise.all([
+      listPublishedTattoos({
+        query: filters.q,
+        category: filters.category,
+        style: filters.style,
+        placement: filters.placement,
+        tag: filters.tag,
+        page: filters.page,
+        pageSize: filters.pageSize,
+      }),
+      listCategories(),
+      listStyles(),
+      listPlacements(),
+      listTags(),
+    ]);
+  } catch {
+    return (
+      <p className="text-muted-foreground">
+        The catalog is not connected on this demo.
+      </p>
+    );
+  }
 
   return (
     <>
